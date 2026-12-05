@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
   "phase": "Waning Crescent",
-  "illumination": 11,
+  "illumination": 9,
   "moonrise": "01:59",
   "moonset": "12:34",
   "closestphase": {
@@ -9,5 +9,5 @@
     "date": "2026-12-09",
     "time": "00:51"
   },
-  "updated": "2026-12-05T12:44:35Z"
+  "updated": "2026-12-05T22:30:34Z"
 }
