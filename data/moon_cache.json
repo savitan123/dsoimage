@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "phase": "Waxing Crescent",
-  "illumination": 35,
+  "illumination": 42,
   "moonrise": "09:11",
-  "moonset": "20:21",
+  "moonset": "21:17",
   "closestphase": {
     "phase": "First Quarter",
     "date": "2026-12-17",
     "time": "05:42"
   },
-  "updated": "2026-12-15T17:19:15Z"
+  "updated": "2026-12-16T09:00:37Z"
 }
