@@ -87,7 +87,7 @@ jobs:
           def try_scrape():
               headers = {"User-Agent": "Mozilla/5.0 (compatible; DSOImage-bot/1.0)"}
               urls_to_try = [
-                  "https://science.nasa.gov/universe/picture-of-the-day/",
+                  "https://science.nasa.gov/apod/",
                   "https://apod.nasa.gov/apod/astropix.html",
               ]
               for page_url in urls_to_try:
@@ -121,14 +121,14 @@ jobs:
                               except Exception:
                                   pass
 
-                          # Try first large article img
+                          # Try first large article img — covers assets.science.nasa.gov and apod.nasa.gov
                           if is_bad_url(img_url):
                               for img_tag in soup.find_all("img"):
-                                  src = img_tag.get("src", "")
+                                  src = img_tag.get("src", "") or img_tag.get("data-src", "")
                                   if src and not is_bad_url(src) and (
-                                          "apod" in src.lower() or
-                                          src.endswith((".jpg", ".jpeg", ".png")) and
-                                          "upload" in src.lower()
+                                          "assets.science.nasa.gov" in src or
+                                          "apod.nasa.gov/apod/image" in src or
+                                          ("apod" in src.lower() and src.lower().endswith((".jpg", ".jpeg", ".png", ".gif")))
                                   ):
                                       img_url = src
                                       break
