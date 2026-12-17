@@ -84,84 +84,147 @@ jobs:
               return None
 
           # ── Strategy 2: Scrape science.nasa.gov APOD page ─────────────────────
+          def extract_image_from_soup(soup, page_url):
+              """Return first real APOD image URL from a BeautifulSoup object."""
+              # og:image first
+              og_img = soup.find("meta", property="og:image")
+              img_url = og_img.get("content", "") if og_img else ""
+
+              # JSON-LD fallback
+              if is_bad_url(img_url):
+                  for script in soup.find_all("script", type="application/ld+json"):
+                      try:
+                          ld = json.loads(script.string or "")
+                          for node in ld.get("@graph", [ld]):
+                              img = node.get("image") or {}
+                              if isinstance(img, dict):
+                                  img = img.get("url", "")
+                              if img and not is_bad_url(img):
+                                  img_url = img
+                                  break
+                      except Exception:
+                          pass
+
+              # First matching <img> tag fallback
+              if is_bad_url(img_url):
+                  for tag in soup.find_all("img"):
+                      src = tag.get("src", "") or tag.get("data-src", "")
+                      if src and not is_bad_url(src) and (
+                              "assets.science.nasa.gov" in src or
+                              "apod.nasa.gov/apod/image" in src or
+                              src.lower().endswith((".jpg", ".jpeg", ".png", ".gif"))
+                      ):
+                          img_url = src
+                          break
+              return img_url
+
           def try_scrape():
               headers = {"User-Agent": "Mozilla/5.0 (compatible; DSOImage-bot/1.0)"}
-              urls_to_try = [
-                  "https://science.nasa.gov/apod/",
-                  "https://apod.nasa.gov/apod/astropix.html",
-              ]
-              for page_url in urls_to_try:
-                  try:
-                      r = requests.get(page_url, headers=headers, timeout=30, allow_redirects=True)
-                      if r.status_code != 200:
-                          print(f"[Scrape] HTTP {r.status_code} for {page_url}")
-                          continue
+              today = datetime.date.today().isoformat()
+
+              # ── science.nasa.gov: listing → follow today's article link ──────────
+              try:
+                  r = requests.get("https://science.nasa.gov/apod/", headers=headers,
+                                   timeout=30, allow_redirects=True)
+                  if r.status_code == 200:
                       soup = BeautifulSoup(r.text, "html.parser")
 
-                      # Try Open Graph image
-                      img_url = ""
-                      og_img = soup.find("meta", property="og:image")
-                      if og_img:
-                          img_url = og_img.get("content", "")
+                      # Find the first /image-article/apod-* link — that is today's APOD
+                      article_link = None
+                      for a in soup.find_all("a", href=True):
+                          href = a["href"]
+                          if "/image-article/apod-" in href:
+                              article_link = href if href.startswith("http") else "https://science.nasa.gov" + href
+                              break
 
-                      # If og:image is the NASA logo, look for real article image
-                      if is_bad_url(img_url):
-                          # Try JSON-LD
-                          for script in soup.find_all("script", type="application/ld+json"):
-                              try:
-                                  ld = json.loads(script.string or "")
-                                  graphs = ld.get("@graph", [ld])
-                                  for node in graphs:
-                                      img = (node.get("image") or {})
-                                      if isinstance(img, dict):
-                                          img = img.get("url", "")
-                                      if img and not is_bad_url(img):
-                                          img_url = img
+                      if article_link:
+                          print(f"[Scrape] Following article: {article_link}")
+                          ar = requests.get(article_link, headers=headers, timeout=30, allow_redirects=True)
+                          if ar.status_code == 200:
+                              asoup = BeautifulSoup(ar.text, "html.parser")
+
+                              img_url = extract_image_from_soup(asoup, article_link)
+
+                              if not is_bad_url(img_url):
+                                  # Title: article heading, strip "APOD: YYYY Month DD - " prefix
+                                  og_title = asoup.find("meta", property="og:title")
+                                  raw_title = og_title.get("content", "") if og_title else ""
+                                  if not raw_title:
+                                      h1 = asoup.find("h1")
+                                      raw_title = h1.get_text(strip=True) if h1 else ""
+                                  # Strip "APOD: YYYY Month DD - " prefix if present
+                                  title = re.sub(r"^APOD:\s*\d{4}\s+\w+\s+\d+\s*[-–]\s*", "", raw_title).strip()
+                                  if not title:
+                                      title = raw_title or "NASA Astronomy Picture of the Day"
+
+                                  og_desc = asoup.find("meta", property="og:description")
+                                  explanation = og_desc.get("content", "") if og_desc else ""
+
+                                  # Copyright: look for "Credit & Copyright" table cell
+                                  copyright_text = ""
+                                  for td in asoup.find_all(["td", "p", "span"]):
+                                      txt = td.get_text(" ", strip=True)
+                                      if "Credit" in txt and "&" in txt:
+                                          # Next sibling or same cell after colon
+                                          nxt = td.find_next_sibling()
+                                          if nxt:
+                                              copyright_text = nxt.get_text(" ", strip=True)
                                           break
-                              except Exception:
-                                  pass
 
-                          # Try first large article img — covers assets.science.nasa.gov and apod.nasa.gov
-                          if is_bad_url(img_url):
-                              for img_tag in soup.find_all("img"):
-                                  src = img_tag.get("src", "") or img_tag.get("data-src", "")
-                                  if src and not is_bad_url(src) and (
-                                          "assets.science.nasa.gov" in src or
-                                          "apod.nasa.gov/apod/image" in src or
-                                          ("apod" in src.lower() and src.lower().endswith((".jpg", ".jpeg", ".png", ".gif")))
-                                  ):
-                                      img_url = src
-                                      break
+                                  print(f"[Scrape] Article success: {img_url[:70]}")
+                                  return {
+                                      "date":          today,
+                                      "title":         title,
+                                      "explanation":   explanation,
+                                      "url":           img_url,
+                                      "hdurl":         img_url,
+                                      "media_type":    "image",
+                                      "thumbnail_url": "",
+                                      "copyright":     copyright_text,
+                                  }
+                              else:
+                                  print(f"[Scrape] Article page has no good image")
+                          else:
+                              print(f"[Scrape] Article HTTP {ar.status_code}")
+                      else:
+                          print("[Scrape] No /image-article/apod-* link found on listing page")
+                  else:
+                      print(f"[Scrape] Listing HTTP {r.status_code}")
+              except Exception as e:
+                  print(f"[Scrape] science.nasa.gov error: {e}")
 
-                      if is_bad_url(img_url):
-                          print(f"[Scrape] Could not find real image on {page_url}")
-                          continue
+              # ── Classic apod.nasa.gov fallback ───────────────────────────────────
+              try:
+                  r = requests.get("https://apod.nasa.gov/apod/astropix.html",
+                                   headers=headers, timeout=30, allow_redirects=True)
+                  if r.status_code == 200:
+                      soup = BeautifulSoup(r.text, "html.parser")
+                      img_url = extract_image_from_soup(soup, "https://apod.nasa.gov/apod/astropix.html")
 
-                      # Get title
-                      og_title = soup.find("meta", property="og:title")
-                      title = og_title.get("content", "") if og_title else ""
-                      if not title:
-                          h1 = soup.find("h1")
-                          title = h1.get_text(strip=True) if h1 else "NASA Astronomy Picture of the Day"
+                      if not is_bad_url(img_url):
+                          if img_url.startswith("/"):
+                              img_url = "https://apod.nasa.gov" + img_url
 
-                      # Get description
-                      og_desc = soup.find("meta", property="og:description")
-                      explanation = og_desc.get("content", "") if og_desc else ""
+                          og_title = soup.find("meta", property="og:title")
+                          title = og_title.get("content", "") if og_title else ""
+                          if not title:
+                              b = soup.find("b")
+                              title = b.get_text(strip=True) if b else "NASA Astronomy Picture of the Day"
 
-                      today = datetime.date.today().isoformat()
-                      print(f"[Scrape] Success from {page_url}: {img_url[:60]}")
-                      return {
-                          "date":          today,
-                          "title":         title,
-                          "explanation":   explanation,
-                          "url":           img_url,
-                          "hdurl":         img_url,
-                          "media_type":    "image",
-                          "thumbnail_url": "",
-                          "copyright":     "",
-                      }
-                  except Exception as e:
-                      print(f"[Scrape] Error for {page_url}: {e}")
+                          print(f"[Scrape] Classic fallback success: {img_url[:70]}")
+                          return {
+                              "date":          today,
+                              "title":         title,
+                              "explanation":   "",
+                              "url":           img_url,
+                              "hdurl":         img_url,
+                              "media_type":    "image",
+                              "thumbnail_url": "",
+                              "copyright":     "",
+                          }
+              except Exception as e:
+                  print(f"[Scrape] apod.nasa.gov error: {e}")
+
               return None
 
           # ── Run strategies in order ────────────────────────────────────────────
