@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-16",
-  "phase": "First Quarter",
-  "illumination": 46,
+  "date": "2026-12-17",
+  "phase": "Waxing Gibbous",
+  "illumination": 49,
   "moonrise": "09:38",
-  "moonset": "21:17",
+  "moonset": "22:15",
   "closestphase": {
     "phase": "First Quarter",
     "date": "2026-12-17",
     "time": "05:42"
   },
-  "updated": "2026-12-16T20:30:12Z"
+  "updated": "2026-12-17T03:43:21Z"
 }
