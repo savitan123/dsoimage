@@ -152,8 +152,9 @@ jobs:
                                   if not raw_title:
                                       h1 = asoup.find("h1")
                                       raw_title = h1.get_text(strip=True) if h1 else ""
-                                  # Strip "APOD: YYYY Month DD - " prefix if present
-                                  title = re.sub(r"^APOD:\s*\d{4}\s+\w+\s+\d+\s*[-–]\s*", "", raw_title).strip()
+                                  # Strip "APOD: YYYY Month DD - " prefix and "- NASA Science" suffix
+                                  title = re.sub(r"^APOD:\s*\d{4}\s+\w+\s+\d+\s*[-–]\s*", "", raw_title)
+                                  title = re.sub(r"\s*[-–]\s*NASA Science\s*$", "", title).strip()
                                   if not title:
                                       title = raw_title or "NASA Astronomy Picture of the Day"
 
