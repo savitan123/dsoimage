@@ -5,6 +5,7 @@
     "menu_nebulae": "Nebulae",
     "menu_clusters": "Star Clusters",
     "menu_onsite": "On-site photos",
+    "menu_widefield": "Wide Field",
     "menu_resources": "Resources ▾",
     "menu_equipment": "My Equipment",
     "menu_processing": "Processing in a nutshell",
@@ -184,6 +185,7 @@
     "checklist_reset": "Reset All Checkmarks",
 
     "cat_clusters_title": "Star Clusters",
+    "cat_widefield_title": "Wide Field & Night Sky",
 
     "coord_title": "Coordinate Converter",
     "coord_subtitle": "Quickly switch between Decimal Degrees and Degree-Minute-Second formats.",

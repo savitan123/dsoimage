@@ -5,6 +5,7 @@
     "menu_nebulae": "ערפיליות",
     "menu_clusters": "צבירי כוכבים",
     "menu_onsite": "תמונות מהשטח",
+    "menu_widefield": "שדה רחב",
     "menu_resources": "משאבים ▾",
     "menu_equipment": "הציוד שלי",
     "menu_processing": "עיבוד על קצה המזלג",
@@ -221,6 +222,7 @@
     "checklist_reset": "אפס את כל הסימונים",
 
     "cat_clusters_title": "צבירי כוכבים",
+    "cat_widefield_title": "שדה רחב ושמיים בלילה",
 
     "coord_title": "ממיר קואורדינטות",
     "coord_subtitle": "עבור בין פורמטים של מעלות עשרוניות ומעלות-דקות-שניות.",
