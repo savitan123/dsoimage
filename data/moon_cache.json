@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "phase": "Waning Gibbous",
-  "illumination": 61,
-  "moonrise": "20:55",
+  "illumination": 58,
+  "moonrise": "21:55",
   "moonset": "09:01",
   "closestphase": {
     "phase": "Last Quarter",
     "date": "2026-12-30",
     "time": "18:59"
   },
-  "updated": "2026-12-29T19:18:19Z"
+  "updated": "2026-12-30T00:59:13Z"
 }
