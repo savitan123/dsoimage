@@ -1,13 +1,13 @@
 {
   "date": "2027-01-02",
   "phase": "Waning Crescent",
-  "illumination": 28,
+  "illumination": 24,
   "moonrise": "00:53",
-  "moonset": "10:34",
+  "moonset": "11:12",
   "closestphase": {
     "phase": "New Moon",
     "date": "2027-01-07",
     "time": "20:24"
   },
-  "updated": "2027-01-02T00:57:44Z"
+  "updated": "2027-01-02T10:56:52Z"
 }
